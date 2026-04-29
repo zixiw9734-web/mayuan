@@ -1,0 +1,921 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>马克思主义基本原理 - 沉浸式复习系统</title>
+    <style>
+        :root {
+            --bg-gradient-1: #e2eafc;
+            --bg-gradient-2: #edf2fb;
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.8);
+            --text-main: #2c3e50;
+            --text-light: #596b7d;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --tag-high-freq: rgba(239, 68, 68, 0.1);
+            --tag-high-freq-text: #ef4444;
+            --tag-normal: rgba(59, 130, 246, 0.1);
+            --tag-normal-text: #3b82f6;
+            --success-color: #10b981;
+            --shadow-soft: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+            --shadow-hover: 0 12px 40px 0 rgba(31, 38, 135, 0.1);
+            --transition-smooth: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", STHeiti, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 100%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .control-panel {
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin: 0 auto 30px auto;
+            max-width: 900px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .header-title {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: var(--text-main);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            padding: 8px 16px;
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            font-weight: 500;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        button.active {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--success-color);
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .main-container {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding-bottom: 50px;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px 30px;
+            box-shadow: var(--shadow-soft);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card.mastered {
+            opacity: 0.75;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        
+        .card.mastered::after {
+            content: "✓ 已掌握";
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            color: var(--success-color);
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            cursor: pointer;
+            gap: 15px;
+        }
+
+        .card-title-group {
+            flex: 1;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .tag.high-freq {
+            background: var(--tag-high-freq);
+            color: var(--tag-high-freq-text);
+        }
+
+        .tag.normal {
+            background: var(--tag-normal);
+            color: var(--tag-normal-text);
+        }
+
+        .card-content-wrapper {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0, 1, 0, 1);
+        }
+
+        .card-content-wrapper.expanded {
+            max-height: 5000px;
+            transition: max-height 0.8s ease-in-out;
+        }
+
+        .card-content {
+            padding-top: 20px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            margin-top: 20px;
+            font-size: 1rem;
+            color: #34495e;
+            position: relative;
+        }
+
+        .flashcard-mask {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 10;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 0 0 20px 20px;
+            transition: opacity 0.3s ease;
+        }
+
+        .flashcard-mask span {
+            background: var(--accent-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .mode-flashcard .card-content-wrapper.expanded .card-content {
+            position: relative;
+        }
+        
+        .mode-flashcard .card-content-wrapper.expanded .flashcard-mask {
+            display: flex;
+        }
+
+        .mode-flashcard .flashcard-mask.revealed {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sub-title {
+            font-size: 1.1rem;
+            color: var(--accent-color);
+            margin: 15px 0 8px 0;
+            font-weight: 600;
+        }
+
+        p { margin-bottom: 10px; }
+        
+        ul {
+            padding-left: 20px;
+            margin-bottom: 12px;
+        }
+        
+        li {
+            margin-bottom: 6px;
+            list-style-type: disc;
+        }
+
+        .keyword {
+            font-weight: bold;
+            color: #2980b9;
+            background: rgba(41, 128, 185, 0.08);
+            padding: 0 4px;
+            border-radius: 4px;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+
+        .btn-master {
+            background: transparent;
+            border: 1px solid var(--success-color);
+            color: var(--success-color);
+        }
+
+        .btn-master:hover, .btn-master.active {
+            background: var(--success-color);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="control-panel">
+        <div class="header-title">马克思主义基本原理 - 全量考点沉浸记忆</div>
+        <div class="controls">
+            <button class="mode-btn active" data-mode="all" onclick="setMode('all')">全览模式</button>
+            <button class="mode-btn" data-mode="title" onclick="setMode('title')">自测模式</button>
+            <button class="mode-btn" data-mode="flashcard" onclick="setMode('flashcard')">翻卡模式</button>
+            <button onclick="resetProgress()" style="margin-left: auto; border-color: #ef4444; color: #ef4444;">重置进度</button>
+        </div>
+        <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.85rem; color: var(--text-light); margin-bottom: 2px;">
+                <span>掌握进度</span>
+                <span id="progress-text">0 / 0</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container" id="app">
+        </div>
+
+<script>
+const quizData = [
+    {
+        id: "q1",
+        title: "1. 马克思主义的含义、理论来源、鲜明特征及基本原理",
+        tags: ["导论", "必背基础"],
+        content: `
+            <h4 class="sub-title">一、马克思主义的含义</h4>
+            <p>马克思主义是由马克思和恩格斯创立的，为他们的后继承者所发展的，以反对资本主义、建设社会主义和实现共产主义为目标的科学理论体系，是关于无产阶级和人类解放的科学。</p>
+            <h4 class="sub-title">二、理论来源与经典著作</h4>
+            <p><span class="keyword">理论来源</span>：德国古典哲学、英国古典政治经济学、英法两国的空想社会主义。</p>
+            <p><span class="keyword">经典著作</span>：两人共著《神圣家族》《德意志意识形态》《共产党宣言》《新莱茵报》；马著《资本论》《法兰西内战》《哥达纲领批判》；恩著《反杜林论》《家庭、私有制和国家的起源》《路德维希·费尔巴哈和德国古典哲学的终结》。</p>
+            <h4 class="sub-title">三、鲜明特征</h4>
+            <ul>
+                <li><span class="keyword">科学性</span>：它是对客观世界特别是人类社会本质和规律的正确反应（表现在坚持世界的物质性和真理的客观性）。</li>
+                <li><span class="keyword">革命性</span>：它是无产阶级和广大人民群众推翻旧世界，建设新世界的理论，按本质来说，它是批判的和革命的，它具有鲜明的无产阶级政治立场（表现在坚持唯物辩证法）。</li>
+                <li><span class="keyword">实践性</span>：马克思主义的科学性和革命性是统一的，以社会主义运动的实践为基础，致力于实现无产阶级和广大人民群众的根本利益。</li>
+            </ul>
+            <h4 class="sub-title">四、马克思主义基本原理的含义</h4>
+            <ul>
+                <li><span class="keyword">基本立场</span>：是马克思主义观察、分析和解决问题的根本立足点和出发点。</li>
+                <li><span class="keyword">基本观点</span>：是关于自然、社会和人类思维发展一般规律的科学认识，是对人类思想成果和社会实践经验的科学总结。</li>
+                <li><span class="keyword">基本方法</span>：是建立在辩证唯物主义和历史唯物主义世界观和方法论基础上的指导我们正确认识世界和改造世界的思想方法和工作方法。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q2",
+        title: "2. 哲学的基本问题、哲学派别及基本思想",
+        tags: ["唯物论", "选择题高频"],
+        content: `
+            <h4 class="sub-title">一、哲学的基本问题</h4>
+            <p>存在和思维、物质和精神的关系问题。</p>
+            <h4 class="sub-title">二、哲学派别划分</h4>
+            <ul>
+                <li><span class="keyword">唯物主义</span>：存在决定思维（存在和思维究竟谁是世界的本原）。</li>
+                <li><span class="keyword">唯心主义</span>：思维决定存在。</li>
+                <li><span class="keyword">可知论</span>：认为思维和存在有同一性，人的意识能够认识客观世界及其规律。</li>
+                <li><span class="keyword">不可知论</span>：认为思维和存在没有同一性，人的意识不能或不能彻底认识客观世界及其规律（代表人物：古希腊怀疑论者皮浪）。</li>
+                <li><span class="keyword">唯物史观</span>：社会存在决定社会意识。</li>
+                <li><span class="keyword">唯心史观</span>：社会意识决定社会存在。</li>
+                <li><span class="keyword">辩证法</span>：承认事物的内部矛盾是事物发展的根本动力。</li>
+                <li><span class="keyword">形而上学</span>：不承认事物的内部矛盾是事物发展的根本动力。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q3",
+        title: "3. 物质观、运动观、时空观",
+        tags: ["唯物论", "高频大题"],
+        content: `
+            <h4 class="sub-title">一、物质观</h4>
+            <p><span class="keyword">物质的含义</span>：物质就是不依赖于人类意识而存在并能为人类的意识所反映的客观存在。</p>
+            <p><span class="keyword">意识的含义</span>：意识是人脑的机能和属性，是客观世界的主观映像。</p>
+            <p><span class="keyword">物质与意识的辩证关系</span>：</p>
+            <ul>
+                <li>物质决定意识。物质对意识的决定作用表现在意识的起源、本质和作用上。</li>
+                <li>意识对物质具有反作用：1.目的性和计划性；2.创造性；3.指导实践改造客观世界；4.控制人的行为和生理活动。</li>
+            </ul>
+            <p><span class="keyword">主观能动性与客观规律性的统一</span>：尊重客观规律是正确发挥主观能动性的前提；充分发挥主观能动性才能正确认识和利用客观规律。</p>
+            <h4 class="sub-title">二、运动观</h4>
+            <ul>
+                <li><span class="keyword">运动的含义</span>：标志一切事物和现象的变化及其过程的哲学范畴。</li>
+                <li><span class="keyword">运动与静止</span>：无条件的绝对运动和有条件的相对静止构成对立统一关系。“静中有动，动中有静”。绝对性体现变动性、无条件性；相对性体现稳定性、有条件性。</li>
+                <li><span class="keyword">运动与物质的关系</span>：物质和运动不可分割，运动是物质的运动，物质是运动着的物质。</li>
+            </ul>
+            <h4 class="sub-title">三、时空观</h4>
+            <ul>
+                <li><span class="keyword">时间</span>：指物质运动的持续性、顺序性。特点是<span class="keyword">一维性</span>（一去不复返）。</li>
+                <li><span class="keyword">空间</span>：指物质运动的广延性、伸张性。特点是<span class="keyword">三维性</span>。</li>
+                <li>时空与物质运动的关系：物质运动总是在一定的时间和空间中进行的，没有离开物质运动的纯粹时空，也没有离开时空的物质运动。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q4",
+        title: "4. 世界的物质统一性原理",
+        tags: ["唯物论", "核心原理"],
+        content: `
+            <h4 class="sub-title">原理内容</h4>
+            <ul>
+                <li><span class="keyword">一、意识统一于物质</span>。</li>
+                <li><span class="keyword">二、人类社会也统一于物质</span>：
+                    <br>1. 人类社会依赖于自然界，是整个物质世界的组成部分。
+                    <br>2. 人类谋取物质生活资料的实践活动虽然有意识作指导，但仍然是以物质力量改造物质力量的活动。
+                    <br>3. 物质资料的生产方式是人类社会存在和发展的基础，集中体现着人类社会的物质性。
+                </li>
+            </ul>
+        `
+    },
+    {
+        id: "q5",
+        title: "5. 唯物辩证法的总特征：联系与发展",
+        tags: ["辩证法", "总特征"],
+        content: `
+            <h4 class="sub-title">一、联系的观点</h4>
+            <ul>
+                <li><span class="keyword">联系的含义</span>：是指事物内部各要素之间和事物之间相互影响、相互制约、相互作用的关系。</li>
+                <li><span class="keyword">联系的特点</span>：客观性、普遍性、多样性、条件性。</li>
+            </ul>
+            <h4 class="sub-title">二、发展的观点</h4>
+            <ul>
+                <li><span class="keyword">发展的含义</span>：变化的基本趋势是发展，发展是前进的上升的运动。</li>
+                <li><span class="keyword">发展的实质</span>：新事物的产生和旧事物的灭亡。</li>
+                <li>新事物是指合乎历史前进方向，具有远大前途的东西；旧事物是指丧失历史必然性、日趋灭亡的东西。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q6",
+        title: "6. 唯物辩证法的五对范畴",
+        tags: ["辩证法", "选择/分析题"],
+        content: `
+            <ul>
+                <li><span class="keyword">原因与结果</span>：揭示事物引起和被引起。原因是引起某种现象的现象，结果是被某种现象引起的现象。</li>
+                <li><span class="keyword">现象与本质</span>：揭示事物外在联系和内在联系。现象是外部联系和表面特征，本质是根本性质和内在联系。本质是现象的根据，现象是本质的表现。</li>
+                <li><span class="keyword">内容与形式</span>：从构成要素和表现方式反映事物。内容是构成事物一切要素总和，形式是结构或表现方式。</li>
+                <li><span class="keyword">必然性与偶然性</span>：揭示事物发生发展和灭亡不同趋势。必然性是合乎规律的确定不移趋势，偶然性是并非必定如此的、不确定趋势。</li>
+                <li><span class="keyword">现实性与可能性</span>：反映事物过去、现在和将来关系。现实性是合乎必然性的存在，可能性是预示事物发展前途的种种趋势。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q7",
+        title: "7. 唯物辩证法的三大规律",
+        tags: ["辩证法", "最高频考点"],
+        content: `
+            <h4 class="sub-title">一、对立统一规律（实质与核心）</h4>
+            <p>对立统一规律是事物发展的根本规律，是唯物辩证法的实质与核心。</p>
+            <ul>
+                <li>矛盾是反应事物内部和事物之间对立统一关系的哲学范畴。</li>
+                <li><span class="keyword">同一性与斗争性</span>：相互联结相辅相成，斗争性寓于同一性之中。</li>
+                <li><span class="keyword">普遍性与特殊性</span>：任何现实存在的事物的矛盾都是共性和个性的有机统一，共性寓于个性之中。</li>
+            </ul>
+            <h4 class="sub-title">二、质量互变规律</h4>
+            <ul>
+                <li><span class="keyword">质</span>：一事物区别于其他事物的内在规定；<span class="keyword">量</span>：可以用数量关系表示的规定性；<span class="keyword">度</span>：保持事物质的稳定性的数量界限（关节点/临界点）。</li>
+                <li><span class="keyword">辩证关系</span>：1. 量变是质变的必要准备；2. 质变是量变的必然结果；3. 量变和质变是相互渗透的。</li>
+            </ul>
+            <h4 class="sub-title">三、否定之否定规律</h4>
+            <ul>
+                <li><span class="keyword">辩证否定观</span>：1. 是事物的自我否定；2. 是事物发展的环节；3. 是新旧事物联系的环节；4. 实质是<span class="keyword">“扬弃”</span>（既批判又继承）。</li>
+                <li>揭示了事物发展的前进性与曲折性的统一。要求科学分析态度，反对肯定一切和否定一切的形而上学否定观。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q8",
+        title: "8. 五大思维能力",
+        tags: ["方法论", "简答题"],
+        content: `
+            <ul>
+                <li><span class="keyword">战略思维能力</span>：高瞻远瞩、统揽全局，善于把握事物发展总体趋势和方向的能力。</li>
+                <li><span class="keyword">历史思维能力</span>：以史为鉴、知古鉴今，善于运用历史眼光认识发展规律、把握前进方向。</li>
+                <li><span class="keyword">辩证思维能力</span>：承认矛盾，分析矛盾、解决矛盾，善于抓住关键，找准重点，洞察事物发展规律的能力。</li>
+                <li><span class="keyword">创新思维能力</span>：破除迷信、超越过时的陈规，善于因时制宜、知难而进、开拓创新。</li>
+                <li><span class="keyword">底线思维能力</span>：客观地设定最低目标，立足最低点，争取最大期望值的一种积极的思维能力。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q9",
+        title: "9. 实践观",
+        tags: ["认识论", "核心基础"],
+        content: `
+            <h4 class="sub-title">一、本质含义与基本特征</h4>
+            <p><span class="keyword">含义</span>：实践是人类能动地改造世界的感性物质活动。</p>
+            <ul>
+                <li>特征1：改造世界的客观物质活动，具有<span class="keyword">直接现实性</span>。</li>
+                <li>特征2：人类有意识的活动，体现了<span class="keyword">自觉能动性</span>。</li>
+                <li>特征3：社会的、历史的活动，具有<span class="keyword">社会历史性</span>。</li>
+            </ul>
+            <h4 class="sub-title">二、实践的类型</h4>
+            <p>1. 物质生产实践（最基本）；2. 社会政治实践；3. 科学文化实践。</p>
+            <h4 class="sub-title">三、实践在认识中的决定作用</h4>
+            <p>实践决定认识，是认识的基础：</p>
+            <ul>
+                <li>实践是认识的来源。</li>
+                <li>实践是认识发展的动力。</li>
+                <li>实践是认识的目的。</li>
+                <li>实践是检验认识真理性的唯一标准。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q10",
+        title: "10. 认识本质、感性认识与理性认识、认识运动基本规律",
+        tags: ["认识论", "易错点"],
+        content: `
+            <h4 class="sub-title">一、认识的本质</h4>
+            <ul>
+                <li><span class="keyword">旧唯物主义</span>：以感性直观为基础，把人的认识看成是消极、被动地反映接受对象，是一次性完成的。</li>
+                <li><span class="keyword">辩证唯物主义</span>：把实践引入认识论，把辩证法应用于反映论，看成是由不知到知、由浅入深的能动认识过程（能动的反映论）。</li>
+            </ul>
+            <h4 class="sub-title">二、感性认识与理性认识</h4>
+            <ul>
+                <li><span class="keyword">感性认识</span>：低级阶段，通过感官对外部形态的直接、具体反映（感觉、知觉、表象）。突出特点是直接现实性。</li>
+                <li><span class="keyword">理性认识</span>：高级阶段，抽象思维对本质、规律的认识（概念、判断、推理）。特点是间接性和抽象性。</li>
+                <li><span class="keyword">辩证关系</span>：理性依赖感性；感性有待深化为理性；相互渗透。飞跃条件：获取丰富的感性材料 + 经过理性思考加工（去粗取精、去伪存真等）。</li>
+            </ul>
+            <h4 class="sub-title">三、非理性因素</h4>
+            <p>指主体的意志、情感，以及联想、直觉、顿悟等。对认识活动有激活、驱动和控制作用。</p>
+            <h4 class="sub-title">四、认识运动基本规律</h4>
+            <p>从实践到认识（感性到理性） -> 从认识到实践（精神到物质）。认识运动是不断反复和无限发展的，呈波浪式前进和螺旋式上升。</p>
+        `
+    },
+    {
+        id: "q11",
+        title: "11. 真理的含义及其属性、价值评价",
+        tags: ["认识论", "真理观"],
+        content: `
+            <h4 class="sub-title">一、真理的含义与属性</h4>
+            <p><span class="keyword">定义</span>：真理是人们对于客观事物及其规律的正确认识。</p>
+            <ul>
+                <li><span class="keyword">客观性</span>：内容客观不以人意志转移；检验标准客观（实践）。</li>
+                <li><span class="keyword">绝对性</span>：内容具有正确性，发展具有无限性（必然包含客观内容；前景无限；相对真理总和构成绝对真理）。</li>
+                <li><span class="keyword">相对性</span>：有限性、有条件性（广度、深度、进程上具有近似性）。</li>
+            </ul>
+            <h4 class="sub-title">二、价值评价</h4>
+            <p>即对主体和客体的价值关系进行评判，是一种关于价值现象的评价性的认识活动。</p>
+        `
+    },
+    {
+        id: "q12",
+        title: "12. 社会存在与社会意识",
+        tags: ["唯物史观", "大题预警"],
+        content: `
+            <h4 class="sub-title">一、社会存在</h4>
+            <p><span class="keyword">含义</span>：社会生活的物质方面，社会实践和物质生活条件总和。</p>
+            <p><span class="keyword">要素</span>：
+                <br>1. <span class="keyword">物质生产方式</span>：决定力量（基础、决定结构性质、决定社会更替）。
+                <br>2. <span class="keyword">自然地理环境</span>：必要和永恒条件。
+                <br>3. <span class="keyword">人口因素</span>：制约和影响作用。
+            </p>
+            <h4 class="sub-title">二、社会意识</h4>
+            <p><span class="keyword">含义</span>：社会生活的精神方面，社会存在的反映。</p>
+            <p><span class="keyword">分类</span>：按主体分（个体/群体）；按发展水平分（低级社会心理/高级社会意识形式）；社会意识形式又分上层建筑（意识形态：政治法律、道德、艺术等，具阶级性）和非上层建筑（语言、自然科学，无阶级性）。</p>
+            <h4 class="sub-title">三、辩证关系</h4>
+            <ul>
+                <li><span class="keyword">社会存在决定社会意识</span>：是客观来源；决定其性质；决定其变化。</li>
+                <li><span class="keyword">社会意识具有相对独立性及反作用</span>：1. 发展不平衡不同步；2. 内部相互影响及历史继承性；3. <span class="keyword">能动的反作用</span>（先进促发展，落后阻发展，需通过指导人民群众的实践实现）。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q13",
+        title: "13. 生产力与生产关系、经济基础与上层建筑",
+        tags: ["唯物史观", "社会规律"],
+        content: `
+            <h4 class="sub-title">一、生产力与生产关系</h4>
+            <ul>
+                <li><span class="keyword">生产力</span>：人类改造自然使其适合社会需要的物质力量（内容）。</li>
+                <li><span class="keyword">生产关系</span>：物质生产过程中形成的不以人的意志为转移的经济关系（形式）。</li>
+                <li><span class="keyword">辩证关系</span>：生产力决定生产关系（状况决定性质，发展决定变化）；生产关系反作用于生产力（适合则推动，不适合则阻碍）。</li>
+            </ul>
+            <h4 class="sub-title">二、经济基础与上层建筑</h4>
+            <ul>
+                <li><span class="keyword">经济基础</span>：由生产力决定的生产关系总和（实质是基本经济制度）。</li>
+                <li><span class="keyword">上层建筑</span>：建立在经济基础之上的意识形态及相应制度、组织、设施。</li>
+                <li><span class="keyword">辩证关系</span>：经济基础决定上层建筑（产生、性质、变更）；上层建筑反作用于经济基础（保护促进自己的经济基础，排斥异己）。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q14",
+        title: "14. 社会基本矛盾与社会发展动力",
+        tags: ["唯物史观"],
+        content: `
+            <h4 class="sub-title">一、社会基本矛盾</h4>
+            <p><span class="keyword">含义</span>：贯穿社会发展始终，规定基本趋势的矛盾。包括：生产力与生产关系的矛盾、经济基础与上层建筑的矛盾。</p>
+            <p><span class="keyword">作用</span>：生产力是最基本动力和最终决定力量，衡量社会进步的根本尺度。基本矛盾决定其他矛盾存在发展，从根本上影响社会形态变化。</p>
+            <h4 class="sub-title">二、人类社会发展动力学</h4>
+            <ul>
+                <li><span class="keyword">阶级斗争</span>：社会基本矛盾在阶级社会中的表现，阶级社会发展的直接动力。</li>
+                <li><span class="keyword">社会革命</span>：阶级斗争发展到一定阶段的产物，推动社会发展的重要动力。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q15",
+        title: "15. 商品经济的含义、条件、特点",
+        tags: ["政治经济学", "基础概念"],
+        content: `
+            <ul>
+                <li><span class="keyword">含义</span>：以交换为目的而进行生产的经济形式。</li>
+                <li><span class="keyword">产生条件</span>：1. 存在社会分工；2. 生产资料和劳动产品属于不同所有者。</li>
+                <li><span class="keyword">特点</span>：
+                    <br>1. 本质是交换经济，以追求价值为目的；
+                    <br>2. 是开放型经济，强调分工协作；
+                    <br>3. 是开拓进取型经济；
+                    <br>4. 以扩大再生产为特征。
+                </li>
+            </ul>
+        `
+    },
+    {
+        id: "q16",
+        title: "16. 商品二因素与价值量",
+        tags: ["政治经济学", "核心考点"],
+        content: `
+            <h4 class="sub-title">一、商品二因素</h4>
+            <p>商品是具有使用价值和价值的劳动产品。</p>
+            <ul>
+                <li><span class="keyword">使用价值</span>：自然属性，交换价值的物质承担者。</li>
+                <li><span class="keyword">价值</span>：凝结在商品中无差别的一般人类劳动，社会属性，交换价值的基础。</li>
+                <li><span class="keyword">辩证关系</span>：对立（相互排斥，不可兼得）；统一（价值寓于使用价值中）。</li>
+            </ul>
+            <h4 class="sub-title">二、商品的价值量</h4>
+            <ul>
+                <li>由生产商品的<span class="keyword">社会必要劳动时间</span>决定，而非个别劳动时间。</li>
+                <li>商品价值量与耗费的劳动时间成正比，与<span class="keyword">劳动生产力成反比</span>。</li>
+                <li>复杂劳动等于多倍的简单劳动。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q17",
+        title: "17. 劳动二重性",
+        tags: ["政治经济学", "枢纽理论"],
+        content: `
+            <p>生产商品的劳动区分为具体劳动和抽象劳动，它决定了商品的二因素。</p>
+            <ul>
+                <li><span class="keyword">具体劳动</span>：生产一定使用价值的具体形式，形成使用价值（自然属性）。</li>
+                <li><span class="keyword">抽象劳动</span>：无差别的一般人类劳动，形成价值实体（社会属性）。</li>
+                <li><span class="keyword">对立统一</span>：在时间和空间上不可分割，但反映的关系不同（人与自然 vs 人与人）。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q18",
+        title: "18. 价值规律的内容、形式、作用",
+        tags: ["政治经济学", "高频机制"],
+        content: `
+            <ul>
+                <li><span class="keyword">内容</span>：价值量由社会必要劳动时间决定；商品交换以价值量为基础，实行等价交换。</li>
+                <li><span class="keyword">表现形式</span>：商品的价格围绕商品的价值上下波动。</li>
+                <li><span class="keyword">作用</span>：
+                    <br>1. 自发地调节生产资料和劳动力在各部门的分配；
+                    <br>2. 自发地刺激社会生产力的发展；
+                    <br>3. 自发地调节社会收入的分配。
+                </li>
+            </ul>
+        `
+    },
+    {
+        id: "q19",
+        title: "19. 劳动力商品的特点",
+        tags: ["政治经济学", "剩余价值前提"],
+        content: `
+            <h4 class="sub-title">一、劳动力成为商品的条件</h4>
+            <p>1. 劳动者是自由人；2. 劳动者一无所有，没有实现劳动力必需的物质条件。</p>
+            <h4 class="sub-title">二、劳动力商品的特点</h4>
+            <p><span class="keyword">使用价值是价值的源泉</span>（劳动力在使用中能创造比自身价值更大的价值）。</p>
+            <h4 class="sub-title">三、劳动力的价值构成</h4>
+            <p>由生产、发展、维持和延续劳动力所必需的生活必需品价值决定：<br>1. 劳动者自身生存必需；<br>2. 家属生存必需；<br>3. 接受教育和训练的费用。</p>
+        `
+    },
+    {
+        id: "q20",
+        title: "20. 资本主义生产直接目的与剩余价值",
+        tags: ["政治经济学", "剩余价值论"],
+        content: `
+            <p><span class="keyword">直接目的</span>：获取更多剩余价值。生产过程二重性：生产使用价值的劳动过程，和生产剩余价值的价值增殖过程。</p>
+            <ul>
+                <li><span class="keyword">绝对剩余价值</span>：必要劳动时间不变，延长工作日长度或提高劳动强度生产的剩余价值。</li>
+                <li><span class="keyword">相对剩余价值</span>：工作日长度不变，缩短必要劳动时间、相对延长剩余劳动时间生产的剩余价值。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q21",
+        title: "21. 资本主义扩大再生产的途径",
+        tags: ["政治经济学", "公式记忆"],
+        content: `
+            <p>社会资本扩大再生产的基本实现条件：</p>
+            <ul>
+                <li>途径一：Ⅰ(v+△v+m/x) = Ⅱ(c+△c)</li>
+                <li>途径二：Ⅰ(c+v+m) = Ⅰ(c+△c) + Ⅱ(c+△c)</li>
+                <li>途径三：Ⅱ(c+v+m) = Ⅰ(v+△v+m/x) + Ⅱ(v+△v+m/x)</li>
+            </ul>
+        `
+    },
+    {
+        id: "q22",
+        title: "22. 资本主义基本矛盾与经济危机实质",
+        tags: ["政治经济学", "资本主义矛盾"],
+        content: `
+            <ul>
+                <li><span class="keyword">基本矛盾</span>：生产社会化和生产资料资本主义私人占有之间的矛盾。</li>
+                <li><span class="keyword">经济危机实质</span>：相对过剩的危机，即生产和销售矛盾造成的相对过剩（不是绝对过剩）。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q23",
+        title: "23. 资本主义选举制度",
+        tags: ["政治制度"],
+        content: `
+            <p>是资产阶级制定某种原则和程序，通过竞选产生议会和国家元首的一种政治机制。在资本主义国家中，选举已经成为国家政治制度运行中对社会发展和稳定产生举足轻重影响的一个不可或缺的政治机制。</p>
+        `
+    },
+    {
+        id: "q24",
+        title: "24. 科学社会主义的基本原则",
+        tags: ["科社", "大题预警"],
+        content: `
+            <ol>
+                <li>生产根本目的：公有制基础上满足全体成员需要。</li>
+                <li>分配原则：有计划指导调节，实行按劳分配。</li>
+                <li>合乎自然规律地改造利用自然。</li>
+                <li>斗争形式与目的：无产阶级革命是最高形式，以建立无产阶级专政为目的。</li>
+                <li>领导力量：坚持无产阶级政党领导。</li>
+                <li>最终目标：消灭阶级剥削，实现人的全面自由发展和共产主义过渡。</li>
+            </ol>
+            <p>要求：任何时候都不能违背，且在实践中不能僵化教条对待。</p>
+        `
+    },
+    {
+        id: "q25",
+        title: "25. 经济文化相对落后国社会主义建设的艰巨性",
+        tags: ["科社", "长篇论述"],
+        content: `
+            <ul>
+                <li><span class="keyword">生产力约束</span>：落后于发达资本主义国家，必须把大力发展生产力作根本任务。</li>
+                <li><span class="keyword">经济基础和上层建筑制约</span>：改造小农经济任务巨大，民主政治受制约，还需消灭阶级差别和传统观念。</li>
+                <li><span class="keyword">国际环境严峻</span>：面临资本主义和平演变为主的进攻（军事政治压力、经济破坏、文化渗透）。</li>
+                <li><span class="keyword">认识规律需要过程</span>：对建设规律的认识需要长期的艰苦探索。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q26",
+        title: "26. 实现共产主义是长期历史过程",
+        tags: ["科社", "辨析题重点"],
+        content: `
+            <p>辨析要点：</p>
+            <ul>
+                <li>理论上，马克思揭示的社会形态更替规律是一般的历史规律，需在漫长过程中体现。</li>
+                <li>每一个社会形态的产生发展都会经历很长的历史时期，旧形态走向没落并被新形态代替是长期的。</li>
+                <li>从资本主义到共产主义的转变是整个社会的根本改造，而非简单的制度更新，因而必然艰难且漫长。</li>
+            </ul>
+        `
+    },
+    {
+        id: "q27",
+        title: "27. 共产主义的基本特征",
+        tags: ["科社", "美好蓝图"],
+        content: `
+            <ol>
+                <li>物质财富极大丰富，消费资料<span class="keyword">按需分配</span>。</li>
+                <li>社会关系高度和谐，人们精神境界极大提高。</li>
+                <li>每个人<span class="keyword">自由而全面的发展</span>，人类从必然王国向自由王国飞跃。</li>
+            </ol>
+        `
+    }
+];
+
+let currentMode = 'all'; 
+let masteredIds = JSON.parse(localStorage.getItem('marxism_mastered') || '[]');
+
+const appContainer = document.getElementById('app');
+const modeBtns = document.querySelectorAll('.mode-btn');
+const progressText = document.getElementById('progress-text');
+const progressBar = document.getElementById('progress-bar');
+
+function render() {
+    appContainer.innerHTML = '';
+    
+    quizData.forEach((item) => {
+        const isMastered = masteredIds.includes(item.id);
+        
+        const tagsHtml = item.tags.map(tag => {
+            const tagClass = tag.includes('高频') || tag.includes('必考') || tag.includes('预警') || tag.includes('重点') ? 'high-freq' : 'normal';
+            return `<span class="tag ${tagClass}">${tag}</span>`;
+        }).join('');
+
+        const cardHtml = `
+            <div class="card ${isMastered ? 'mastered' : ''}" id="card-${item.id}">
+                <div class="card-header" onclick="toggleExpand('${item.id}')">
+                    <div class="card-title-group">
+                        <div class="card-title">${item.title}</div>
+                        <div class="tags">${tagsHtml}</div>
+                    </div>
+                </div>
+                
+                <div class="card-content-wrapper ${currentMode === 'title' ? '' : 'expanded'}" id="wrapper-${item.id}">
+                    <div class="card-content">
+                        ${item.content}
+                        <div class="flashcard-mask" id="mask-${item.id}" onclick="revealFlashcard('${item.id}')">
+                            <span>点击显示答案</span>
+                        </div>
+                        <div class="action-bar">
+                            <button class="btn-master ${isMastered ? 'active' : ''}" 
+                                    onclick="toggleMastery('${item.id}', event)">
+                                ${isMastered ? '撤销掌握' : '标记为已掌握'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        appContainer.insertAdjacentHTML('beforeend', cardHtml);
+    });
+
+    updateProgress();
+    applyModeStyles();
+}
+
+function toggleExpand(id) {
+    const wrapper = document.getElementById(`wrapper-${id}`);
+    if(wrapper.classList.contains('expanded')) {
+        wrapper.classList.remove('expanded');
+    } else {
+        wrapper.classList.add('expanded');
+    }
+}
+
+function revealFlashcard(id) {
+    const mask = document.getElementById(`mask-${id}`);
+    if(mask) {
+        mask.classList.add('revealed');
+    }
+}
+
+function toggleMastery(id, event) {
+    event.stopPropagation();
+    const index = masteredIds.indexOf(id);
+    if (index > -1) {
+        masteredIds.splice(index, 1);
+    } else {
+        masteredIds.push(id);
+    }
+    localStorage.setItem('marxism_mastered', JSON.stringify(masteredIds));
+    render(); 
+}
+
+function updateProgress() {
+    const total = quizData.length;
+    const mastered = masteredIds.length;
+    progressText.innerText = `${mastered} / ${total}`;
+    progressBar.style.width = `${(mastered / total) * 100}%`;
+}
+
+function resetProgress() {
+    if(confirm('确定要清空所有掌握记录吗？')) {
+        masteredIds = [];
+        localStorage.removeItem('marxism_mastered');
+        render();
+    }
+}
+
+function setMode(mode) {
+    currentMode = mode;
+    
+    modeBtns.forEach(btn => {
+        if(btn.dataset.mode === mode) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+
+    document.body.className = `mode-${mode}`;
+    
+    quizData.forEach(item => {
+        const wrapper = document.getElementById(`wrapper-${item.id}`);
+        const mask = document.getElementById(`mask-${item.id}`);
+        
+        if (mode === 'title') {
+            wrapper.classList.remove('expanded');
+        } else {
+            wrapper.classList.add('expanded');
+        }
+
+        if (mask) {
+            mask.classList.remove('revealed');
+        }
+    });
+}
+
+function applyModeStyles() {
+    document.body.className = `mode-${currentMode}`;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    render();
+});
+</script>
+</body>
+</html>
